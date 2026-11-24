@@ -7,6 +7,7 @@ use App\Http\Controllers\ArestaController;
 use App\Http\Controllers\EstanteController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RotaController;
+use App\Http\Controllers\FuncionarioController;
 
 /*
 Route::get('/user', function (Request $request) {
@@ -25,3 +26,13 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/rotas/calcular', [RotaController::class, 'calcular']);
 
 Route::post('/rota-coleta', [RotaController::class, 'coleta']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/funcionarios', [FuncionarioController::class, 'index']);
+
+    Route::post('/funcionarios', [FuncionarioController::class, 'store']);
+
+    Route::put('/funcionarios/{id}', [FuncionarioController::class, 'update']);
+
+    Route::delete('/funcionarios/{id}', [FuncionarioController::class, 'destroy']);
+});
