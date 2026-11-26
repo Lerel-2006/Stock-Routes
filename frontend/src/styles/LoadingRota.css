@@ -1,0 +1,143 @@
+.loading-rota-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  padding: 16px;
+
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+}
+
+.loading-rota-container {
+  width: 360px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 32px;
+
+  background: #f5f5f5;
+  border: 2px solid #1e88e5;
+  border-radius: 12px;
+
+  text-align: center;
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.loading-rota-container h2 {
+  margin: 20px 0 8px;
+  font-size: 22px;
+  color: #3f3f3f;
+}
+
+.loading-rota-container p {
+  margin: 0;
+  font-size: 14px;
+  color: #6b6b6b;
+}
+
+/* Grafo */
+
+.loading-rota-grafo {
+  width: 100%;
+  height: auto;
+}
+
+.loading-rota-arestas {
+  fill: none;
+  stroke: #a3a3a3;
+  stroke-width: 3;
+}
+
+.loading-rota-caminho {
+  fill: none;
+  stroke: #1687e8;
+  stroke-width: 5;
+  stroke-dasharray: 10 7;
+
+  animation: loading-fluxo 0.7s linear infinite;
+}
+
+.loading-rota-no {
+  fill: #a3a3a3;
+}
+
+.loading-rota-no-ativo {
+  animation: loading-vertice 2.5s infinite;
+}
+
+.loading-rota-grafo text {
+  fill: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* Barra de carregamento */
+
+.loading-rota-barra {
+  height: 6px;
+  margin-top: 24px;
+
+  background: #d8d8d8;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.loading-rota-progresso {
+  width: 30%;
+  height: 100%;
+
+  background: #1687e8;
+  border-radius: 8px;
+
+  animation: loading-progresso 1.6s linear infinite;
+}
+
+/* Animação das arestas */
+
+@keyframes loading-fluxo {
+  to {
+    stroke-dashoffset: -34;
+  }
+}
+
+/* Animação dos vértices */
+
+@keyframes loading-vertice {
+  0%, 100% {
+    fill: #a3a3a3;
+  }
+
+  25%, 65% {
+    fill: #1687e8;
+  }
+}
+
+/* Animação da barra de carregamento */
+
+@keyframes loading-progresso {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(340%);
+  }
+}
+
+/* Acessibilidade */
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-rota-caminho,
+  .loading-rota-no-ativo,
+  .loading-rota-progresso {
+    animation: none;
+  }
+}

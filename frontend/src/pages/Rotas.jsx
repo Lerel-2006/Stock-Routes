@@ -1,6 +1,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import '../styles/Rotas.css'
+import LoadingRota from './LoadingRota.jsx'
 
 const API = 'http://127.0.0.1:8000/api'
 
@@ -303,7 +304,7 @@ function Rotas({
         </div>
       </header>
 
-      {carregando && <p>Carregando mapa...</p>}
+      {carregando && <LoadingRota />}
 
       {erro && <p>{erro}</p>}
 

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Login from './pages/Login.jsx'
 import Catalogo from './pages/Catalogo.jsx'
 import Rotas from './pages/Rotas.jsx'
+import LoadingRota from './pages/LoadingRota.jsx'
 
 const API = 'http://127.0.0.1:8000/api'
 
@@ -116,9 +117,8 @@ function App() {
         />
 
         {carregandoRota && (
-          <p>Calculando a melhor rota...</p>
+          <LoadingRota />
         )}
-
         {erroRota && (
           <p>{erroRota}</p>
         )}
