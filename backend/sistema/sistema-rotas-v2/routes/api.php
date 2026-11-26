@@ -28,6 +28,7 @@ Route::post('/rotas/calcular', [RotaController::class, 'calcular']);
 Route::post('/rota-coleta', [RotaController::class, 'coleta']);
 
 Route::middleware('auth:sanctum')->group(function () {
+    //CRUD de funcionários
     Route::get('/funcionarios', [FuncionarioController::class, 'index']);
 
     Route::post('/funcionarios', [FuncionarioController::class, 'store']);
@@ -35,4 +36,25 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/funcionarios/{id}', [FuncionarioController::class, 'update']);
 
     Route::delete('/funcionarios/{id}', [FuncionarioController::class, 'destroy']);
+
+    //CRUD de estantes
+    Route::post('/estantes', [EstanteController::class, 'store']);
+
+    Route::put('/estantes/{id}', [EstanteController::class, 'update']);
+
+    Route::delete('/estantes/{id}', [EstanteController::class, 'destroy']);
+
+    //CRUD de produtos
+    Route::post('/produtos', [ProdutoController::class, 'store']);
+
+    Route::put('/produtos/{id}', [ProdutoController::class, 'update']);
+
+    Route::delete('/produtos/{id}', [ProdutoController::class, 'destroy']);
+
+    //CRUD de arestas
+    Route::post('/arestas', [ArestaController::class, 'store']);
+
+    Route::put('/arestas/{id}', [ArestaController::class, 'update']);
+
+    Route::delete('/arestas/{id}', [ArestaController::class, 'destroy']);
 });
