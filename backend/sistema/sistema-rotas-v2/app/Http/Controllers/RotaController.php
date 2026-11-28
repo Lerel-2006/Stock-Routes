@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use InvalidArgumentException;
 use App\Models\Produto;
 use App\Models\Aresta;
-
+use App\Services\HistoricoRotaService;
 
 class RotaController extends Controller
 {
@@ -32,8 +32,8 @@ class RotaController extends Controller
     }
 
     
-public function coleta(Request $request, RotaColetaService $service)
-{
+    public function coleta(Request $request, RotaColetaService $service, HistoricoRotaService $historico)
+    {
     $dados = $request->validate([
         'produtos'   => 'required|array|min:1',
         'produtos.*' => 'required|integer|distinct|exists:produtos,id',
@@ -44,7 +44,10 @@ public function coleta(Request $request, RotaColetaService $service)
         $inicio = $dados['inicio'] ?? 'E01';
 
         $rota = $service->gerar(
-        $dados['produtos'],'E01'
+        $dados['produtos'], 
+        $historico,
+        $request->user()->id,  
+        'E01'
         );
 
     } catch (InvalidArgumentException $e) {
@@ -60,5 +63,12 @@ public function coleta(Request $request, RotaColetaService $service)
         )
     ]);
 }
+
+    public function historico(Request $request, HistoricoRotaService $historico) {
+        $rotas = $historico->lerHistorico($request->user()->id);
+
+        return response()->json(['historico' => $rotas]);
+    }
+
 
 }

@@ -11,13 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('historico_rotas', function (Blueprint $table) {
+        Schema::table('historico_rotas', function (Blueprint $table) {
             $table->id();
 
             $table->foreignId('funcionario_id')
                 ->constrained('funcionarios')
                 ->cascadeOnDelete();//Apagar o funcionários tbm apagará suas rotas, assim não dará inconsistência no banco, mas tbm será ruim pq excluirá os históricos daquele usuário
 
+            $table->json('produtos');
+            $table->string('inicio');
             $table->json('rota');
             $table->decimal('distancia_total', 10, 2);
             $table->timestamps();
@@ -29,6 +31,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('historico_rotas');
+        Schema::table('historico_rotas', function(Blueprint $table) {
+            $table->dropColumn(['produtos', 'inicio']);
+        });
     }
-};
+}
+?>

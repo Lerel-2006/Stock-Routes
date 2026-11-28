@@ -4,9 +4,10 @@
     use Illuminate\Support\Facades\DB;
     Use InvalidArgumentException;
     use SplPriorityQueue;
+    use App\Services\HistoricoRotaService; 
 
     class RotaColetaService {
-    public function gerar(array $produtoIds, string $inicio = 'E01'): array
+    public function gerar(array $produtoIds, HistoricoRotaService $historico, int $funcionarioId, string $inicio = 'E01'): array
     {
         $grafo = $this->montarGrafo();
 
@@ -35,8 +36,21 @@
                 'Um ou mais produtos não foram encontrados.'
             );
         }
+        $rotaColeta = $this->rotaColeta($grafo, $produtos, $inicio);
 
-        return $this->rotaColeta($grafo, $produtos, $inicio);
+        $registro = [
+        'funcionario_id' => $funcionarioId,
+        'produtos' => $produtos,
+        'inicio' => $inicio,
+        'rota' => $rotaColeta,
+        'distancia_total' => $distancia_total = array_sum(
+            array_column($rotaColeta, 'distancia')
+        ),
+        ];
+
+        $historico->salvarHistorico($registro);
+
+        return $rotaColeta;
     }
 
     private function montarGrafo(): array
@@ -160,7 +174,7 @@
 
         while (!empty($pendentes)) {
 
-            // Calcular as menores distâncias a partir da posição atual.
+            // Calcular as menores distâncias a partir da posição atual.  
             [$distancia, $anterior] = $this->dijkstra(
                 $grafo,
                 $posicao

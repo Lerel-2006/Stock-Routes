@@ -25,9 +25,14 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::post('/rotas/calcular', [RotaController::class, 'calcular']);
 
-Route::post('/rota-coleta', [RotaController::class, 'coleta']);
+
 
 Route::middleware('auth:sanctum')->group(function () {
+    
+    Route::get('/historico-rotas', [RotaController::class,'historico']);
+
+    Route::post('/rota-coleta', [RotaController::class, 'coleta']);
+
     //CRUD de funcionários
     Route::get('/funcionarios', [FuncionarioController::class, 'index']);
 
