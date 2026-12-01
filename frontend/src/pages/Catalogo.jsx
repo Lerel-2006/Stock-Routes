@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react'
 import '../styles/Catalogo.css'
 
@@ -7,8 +6,21 @@ const API = 'http://127.0.0.1:8000/api'
 function IconSearch() {
   return (
     <svg viewBox="0 0 24 24" className="catalogo-search-icon" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path d="M16.5 16.5L21 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <circle
+        cx="11"
+        cy="11"
+        r="7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <path
+        d="M16.5 16.5L21 21"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
     </svg>
   )
 }
@@ -33,6 +45,7 @@ function Catalogo({
   const [quantidadeEditada, setQuantidadeEditada] = useState('')
   const [estanteEditada, setEstanteEditada] = useState('')
   const [salvando, setSalvando] = useState(false)
+  const [erroEdicao, setErroEdicao] = useState('')
 
   // Estados do modal de exclusão
   const [modalExclusao, setModalExclusao] = useState(false)
@@ -141,6 +154,8 @@ function Catalogo({
   // Abrir modal para editar
   function abrirEdicao(produto) {
     limparMensagem()
+    setErroEdicao('')
+
     setProdutoEditando(produto)
     setNomeEditado(produto.nome || '')
     setQuantidadeEditada(produto.quantidade || '')
@@ -155,17 +170,18 @@ function Catalogo({
     setNomeEditado('')
     setQuantidadeEditada('')
     setEstanteEditada('')
+    setErroEdicao('')
   }
 
   // Atualizar produto
   async function atualizarProduto() {
     if (!nomeEditado.trim() || !estanteEditada.trim() || !quantidadeEditada) {
-      mostrarMensagem('Preencha todos os campos.', 'erro')
+      setErroEdicao('Preencha todos os campos.')
       return
     }
 
     if (Number(quantidadeEditada) < 1) {
-      mostrarMensagem('A quantidade deve ser maior que zero.', 'erro')
+      setErroEdicao('A quantidade deve ser maior que zero.')
       return
     }
 
@@ -173,6 +189,7 @@ function Catalogo({
 
     try {
       setSalvando(true)
+      setErroEdicao('')
       limparMensagem()
 
       const response = await fetch(`${API}/produtos/${produtoEditando.id}`, {
@@ -197,10 +214,33 @@ function Catalogo({
       }
 
       if (!response.ok) {
-        throw new Error(
+        const mensagemBackend =
+          dados?.errors?.codigo_estante?.[0] ||
+          dados?.errors?.estante?.[0] ||
           dados?.message ||
           dados?.mensagem ||
-          'Não foi possível atualizar o produto.'
+          ''
+
+        const mensagemLower = String(mensagemBackend).toLowerCase()
+
+        // Verifica se o erro é de estante ocupada
+        const estanteOcupada =
+          response.status === 409 ||
+          mensagemLower.includes('ocupada') ||
+          mensagemLower.includes('já possui') ||
+          mensagemLower.includes('ja possui') ||
+          mensagemLower.includes('already') ||
+          mensagemLower.includes('estante')
+
+        if (estanteOcupada) {
+          setErroEdicao(
+            `A estante ${codigo} já possui um produto cadastrado. Escolha outra estante para continuar.`
+          )
+          return
+        }
+
+        throw new Error(
+          mensagemBackend || 'Não foi possível atualizar o produto.'
         )
       }
 
@@ -209,7 +249,7 @@ function Catalogo({
       mostrarMensagem('Produto atualizado com sucesso!')
 
     } catch (erro) {
-      mostrarMensagem(erro.message || 'Erro ao atualizar produto.', 'erro')
+      setErroEdicao(erro.message || 'Erro ao atualizar produto.')
     } finally {
       setSalvando(false)
     }
@@ -218,6 +258,7 @@ function Catalogo({
   // Abrir confirmação personalizada de exclusão
   function abrirModalExclusao(produto) {
     limparMensagem()
+    setErroEdicao('')
     setProdutoParaExcluir(produto)
     setModalExclusao(true)
   }
@@ -296,6 +337,7 @@ function Catalogo({
 
         if (!salvando && !excluindo) {
           setProdutoEditando(null)
+          setErroEdicao('')
           setModalExclusao(false)
           setProdutoParaExcluir(null)
         }
@@ -465,7 +507,10 @@ function Catalogo({
               <input
                 type="text"
                 value={nomeEditado}
-                onChange={(event) => setNomeEditado(event.target.value)}
+                onChange={(event) => {
+                  setNomeEditado(event.target.value)
+                  setErroEdicao('')
+                }}
               />
             </label>
 
@@ -475,7 +520,10 @@ function Catalogo({
                 type="number"
                 min="1"
                 value={quantidadeEditada}
-                onChange={(event) => setQuantidadeEditada(event.target.value)}
+                onChange={(event) => {
+                  setQuantidadeEditada(event.target.value)
+                  setErroEdicao('')
+                }}
               />
             </label>
 
@@ -484,10 +532,22 @@ function Catalogo({
               <input
                 type="text"
                 value={estanteEditada}
-                onChange={(event) => setEstanteEditada(event.target.value.toUpperCase())}
+                onChange={(event) => {
+                  setEstanteEditada(event.target.value.toUpperCase())
+                  setErroEdicao('')
+                }}
                 placeholder="Ex: E01"
               />
             </label>
+
+            {/* Mensagem de erro da edição */}
+            {erroEdicao && (
+              <div className="catalogo-erro-edicao">
+                <span className="catalogo-erro-edicao-icone">!</span>
+
+                <p>{erroEdicao}</p>
+              </div>
+            )}
 
             <div className="catalogo-edicao-acoes">
               <button

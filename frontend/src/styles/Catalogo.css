@@ -641,4 +641,47 @@
   .catalogo-exclusao-botoes {
     flex-direction: column;
   }
+  .catalogo-erro-edicao {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-top: 5px;
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
+  border-radius: 10px;
+  color: #be123c;
+  animation: aparecerErro 0.2s ease;
+}
+
+.catalogo-erro-edicao-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  width: 22px;
+  height: 22px;
+  background-color: #e11d48;
+  color: white;
+  font-weight: bold;
+  border-radius: 50%;
+}
+
+.catalogo-erro-edicao p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@keyframes aparecerErro {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 }
