@@ -22,6 +22,8 @@ Route::get('/estantes', [EstanteController::class, 'index']);
 
 Route::post('/login', [AuthController::class, 'login']);
 
+Route::post('/cadastro', [AuthController::class, 'cadastro']);
+
 
 Route::post('/rotas/calcular', [RotaController::class, 'calcular']);
 

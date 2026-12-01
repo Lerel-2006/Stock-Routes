@@ -38,6 +38,11 @@
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s;
+}
+
+.rotas-voltar:hover {
+  background: #1565c0;
 }
 
 .rotas-layout {
@@ -166,6 +171,11 @@
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s;
+}
+
+.rotas-confirmar:hover {
+  background: #1565c0;
 }
 
 .rotas-conclusao {
@@ -203,7 +213,329 @@
   background: #43a047;
 }
 
-/* Responsividade */
+/* BOTÃO DO HISTÓRICO */
+
+.rotas-historico-btn {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #4a4a4a;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.rotas-historico-btn:hover {
+  background: #333;
+  transform: translateY(-1px);
+}
+
+.rotas-historico-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  transform: none;
+}
+
+/* FUNDO DO MODAL */
+
+.historico-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* JANELA DO HISTÓRICO */
+
+.historico-container {
+  background: #f5f5f5;
+  width: 100%;
+  max-width: 850px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 14px;
+  padding: 24px;
+  box-sizing: border-box;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+}
+
+/* CABEÇALHO */
+
+.historico-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ddd;
+}
+
+.historico-header h2 {
+  color: #1e88e5;
+  margin: 0;
+  font-size: 25px;
+}
+
+.historico-header p {
+  color: #777;
+  margin: 5px 0 0;
+  font-size: 14px;
+}
+
+.historico-fechar {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: #e4e4e4;
+  color: #555;
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.historico-fechar:hover {
+  background: #d1d1d1;
+}
+
+/* LISTA DE ROTAS */
+
+.historico-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.historico-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+.historico-card:hover {
+  border-color: #1e88e5;
+  box-shadow: 0 3px 12px rgba(30, 136, 229, 0.08);
+}
+
+.historico-card-info h3 {
+  margin: 0 0 8px;
+  color: #3f3f3f;
+  font-size: 18px;
+}
+
+.historico-card-info p {
+  margin: 5px 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.historico-data {
+  color: #777 !important;
+}
+
+.historico-detalhes-btn {
+  background: #1e88e5;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.historico-detalhes-btn:hover {
+  background: #1565c0;
+}
+
+/* ESTADO VAZIO */
+
+.historico-vazio {
+  text-align: center;
+  padding: 35px 20px;
+  color: #777;
+  background: #fff;
+  border-radius: 10px;
+}
+
+.historico-vazio p {
+  margin: 0;
+}
+
+/* ERRO */
+
+.historico-erro {
+  background: #ffebee;
+  color: #c62828;
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+
+/* DETALHES DA ROTA */
+
+.historico-detalhes {
+  margin-top: 24px;
+  padding: 20px;
+  background: #e9eef3;
+  border: 1px solid #d2dce5;
+  border-radius: 12px;
+}
+
+.historico-detalhes-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.historico-detalhes-header h3 {
+  margin: 0;
+  color: #1e88e5;
+  font-size: 20px;
+}
+
+.historico-detalhes-fechar {
+  border: 1px solid #bbb;
+  border-radius: 7px;
+  padding: 7px 10px;
+  background: #fff;
+  color: #555;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.historico-detalhes-fechar:hover {
+  background: #e1e1e1;
+}
+
+.historico-resumo {
+  margin-top: 15px;
+  padding: 12px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.historico-resumo p {
+  margin: 5px 0;
+  color: #555;
+}
+
+.historico-detalhes h4 {
+  margin: 20px 0 12px;
+  color: #3f3f3f;
+  font-size: 17px;
+}
+
+/* PRODUTOS DO HISTÓRICO */
+
+.historico-produtos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.historico-produto {
+  background: #fff;
+  border: 1px solid #d8d8d8;
+  border-radius: 10px;
+  padding: 15px;
+}
+
+.historico-produto-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.historico-numero {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #1e88e5;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.historico-produto-titulo h5 {
+  margin: 0;
+  font-size: 16px;
+  color: #3f3f3f;
+}
+
+.historico-produto-titulo p {
+  margin: 5px 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.historico-produto-info {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
+}
+
+.historico-produto-info p {
+  margin: 7px 0;
+  color: #555;
+  font-size: 14px;
+}
+
+/* CAMINHO E ESTANTES */
+
+.historico-caminho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.historico-caminho-ponto {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #e8f3fc;
+  color: #1565c0;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.historico-seta {
+  color: #777;
+  font-size: 16px;
+}
+
+/* RESPONSIVIDADE */
+
 @media (max-width: 900px) {
   .rotas {
     padding: 20px;
@@ -225,5 +557,59 @@
   .rotas-painel {
     width: 100%;
     box-sizing: border-box;
+  }
+}
+
+@media (max-width: 600px) {
+  .rotas {
+    padding: 15px;
+  }
+
+  .rotas-header h1 {
+    font-size: 23px;
+  }
+
+  .rotas-header p {
+    font-size: 14px;
+  }
+
+  .historico-overlay {
+    padding: 10px;
+  }
+
+  .historico-container {
+    max-height: 94vh;
+    padding: 16px;
+    border-radius: 10px;
+  }
+
+  .historico-header h2 {
+    font-size: 21px;
+  }
+
+  .historico-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .historico-detalhes-btn {
+    width: 100%;
+  }
+
+  .historico-detalhes {
+    padding: 14px;
+  }
+
+  .historico-detalhes-header h3 {
+    font-size: 18px;
+  }
+
+  .historico-caminho {
+    gap: 5px;
+  }
+
+  .historico-caminho-ponto {
+    padding: 6px 8px;
+    font-size: 12px;
   }
 }

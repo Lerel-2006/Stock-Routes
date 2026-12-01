@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import '../styles/Rotas.css'
 import LoadingRota from './LoadingRota.jsx'
@@ -28,30 +27,38 @@ function codigoDoPonto(ponto, estantesPorId) {
   return normalizarCodigo(estante?.codigo ?? ponto)
 }
 
+// Posiciona as estantes de acordo com o código.
 function calcularPosicoes(estantes) {
-  const ordenadas = [...estantes].sort((a, b) =>
-    String(a.codigo).localeCompare(String(b.codigo), 'pt-BR')
-  )
-
-  const colunas = Math.max(1, Math.ceil(Math.sqrt(ordenadas.length)))
+  const colunas = 5
   const espacoX = 120
   const espacoY = 110
   const margem = 58
+
   const mapa = new Map()
+  let maiorLinha = 0
 
-  ordenadas.forEach((estante, indice) => {
-    mapa.set(estante.id, {
-      x: margem + (indice % colunas) * espacoX,
-      y: margem + Math.floor(indice / colunas) * espacoY,
-    })
+  estantes.forEach((estante) => {
+    const codigo = normalizarCodigo(estante.codigo)
+    const numero = Number(codigo.replace('E', ''))
+
+    if (!Number.isNaN(numero) && numero > 0) {
+      const indice = numero - 1
+      const coluna = indice % colunas
+      const linha = Math.floor(indice / colunas)
+
+      mapa.set(String(estante.id), {
+        x: margem + coluna * espacoX,
+        y: margem + linha * espacoY,
+      })
+
+      maiorLinha = Math.max(maiorLinha, linha)
+    }
   })
-
-  const linhas = Math.ceil(ordenadas.length / colunas) || 1
 
   return {
     mapa,
-    largura: margem * 2 + Math.max(0, colunas - 1) * espacoX,
-    altura: margem * 2 + Math.max(0, linhas - 1) * espacoY,
+    largura: margem * 2 + (colunas - 1) * espacoX,
+    altura: margem * 2 + maiorLinha * espacoY,
   }
 }
 
@@ -87,7 +94,6 @@ function montarParadas(produtos, estantes, rotaCalculada) {
     })
   }
 
-  // Alternativa caso a rota ainda não tenha sido recebida.
   return produtos
     .map((produto) => {
       const estanteId =
@@ -146,9 +152,22 @@ function estadoDaParada(indice, indiceAtual) {
   return 'pendente'
 }
 
+function formatarData(data) {
+  if (!data) return 'Data não disponível'
+
+  const valor = new Date(data)
+
+  if (Number.isNaN(valor.getTime())) {
+    return 'Data não disponível'
+  }
+
+  return valor.toLocaleString('pt-BR')
+}
+
 function Rotas({
   produtos = [],
   onVoltar,
+  onSair,
   rotaCalculada = [],
   dikstra = null,
 }) {
@@ -157,6 +176,14 @@ function Rotas({
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [indiceAtual, setIndiceAtual] = useState(0)
+
+  // Histórico de rotas
+  const [historico, setHistorico] = useState([])
+  const [mostrarHistorico, setMostrarHistorico] = useState(false)
+  const [carregandoHistorico, setCarregandoHistorico] = useState(false)
+  const [erroHistorico, setErroHistorico] = useState('')
+  const [rotaSelecionadaHistorico, setRotaSelecionadaHistorico] =
+    useState(null)
 
   // Carregar estantes e conexões.
   useEffect(() => {
@@ -169,8 +196,6 @@ function Rotas({
       .then(([dadosEstantes, dadosArestas]) => {
         if (!ativo) return
 
-        // A E01 será o início visual da rota.
-        // Não precisamos de uma estante chamada Entrada.
         const estantesValidas = Array.isArray(dadosEstantes)
           ? dadosEstantes.filter(
               (estante) =>
@@ -216,6 +241,57 @@ function Rotas({
     setIndiceAtual(0)
   }, [rotaCalculada])
 
+  // Buscar histórico do funcionário logado.
+  async function buscarHistorico() {
+    setCarregandoHistorico(true)
+    setErroHistorico('')
+    setRotaSelecionadaHistorico(null)
+
+    try {
+      const token = localStorage.getItem('token')
+
+      const response = await fetch(`${API}/historico-rotas`, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      const dados = await response.json().catch(() => null)
+
+      if (response.status === 401) {
+        if (onSair) onSair()
+        return
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          dados?.message || 'Não foi possível carregar o histórico.'
+        )
+      }
+
+      setHistorico(
+        Array.isArray(dados?.historico)
+          ? dados.historico
+          : []
+      )
+
+      setMostrarHistorico(true)
+    } catch (erro) {
+      setErroHistorico(erro.message)
+      setMostrarHistorico(true)
+    } finally {
+      setCarregandoHistorico(false)
+    }
+  }
+
+  function fecharHistorico() {
+    setMostrarHistorico(false)
+    setRotaSelecionadaHistorico(null)
+    setErroHistorico('')
+  }
+
   const estantesPorId = useMemo(
     () =>
       new Map(
@@ -232,13 +308,12 @@ function Rotas({
     [estantes]
   )
 
-  // Produtos na ordem calculada pelo Dijkstra.
   const paradas = useMemo(
     () => montarParadas(produtos, estantes, rotaCalculada),
     [produtos, estantes, rotaCalculada]
   )
 
-  // Identificar todas as conexões usadas nos caminhos do Dijkstra.
+  // Identificar conexões utilizadas pela rota.
   const arestasDaRota = useMemo(() => {
     const pares = new Set()
 
@@ -262,14 +337,12 @@ function Rotas({
       }
     }
 
-    // Caminhos individuais retornados pelo Laravel.
     if (Array.isArray(rotaCalculada)) {
       rotaCalculada.forEach((parada) => {
         adicionarCaminho(parada.caminho)
       })
     }
 
-    // Sequência consolidada recebida do App.
     adicionarCaminho(dikstra)
 
     return pares
@@ -280,7 +353,7 @@ function Rotas({
   )
 
   const pontoEntrada = estanteEntrada
-    ? posicoes.mapa.get(estanteEntrada.id)
+    ? posicoes.mapa.get(String(estanteEntrada.id))
     : null
 
   const concluida =
@@ -315,22 +388,21 @@ function Rotas({
             className="rotas-mapa"
             aria-label="Mapa do estoque"
           >
-
             <svg
               viewBox={`0 0 ${posicoes.largura} ${posicoes.altura}`}
               role="img"
-              aria-label="Grafo das estantes com entrada na E01"
+              aria-label="Mapa das estantes do estoque"
             >
 
               {/* Conexões das estantes */}
               {arestas.map((aresta) => {
                 const origem = posicoes.mapa.get(
-                  Number(aresta.estante_origem_id)
-                ) || posicoes.mapa.get(aresta.estante_origem_id)
+                  String(aresta.estante_origem_id)
+                )
 
                 const destino = posicoes.mapa.get(
-                  Number(aresta.estante_destino_id)
-                ) || posicoes.mapa.get(aresta.estante_destino_id)
+                  String(aresta.estante_destino_id)
+                )
 
                 if (!origem || !destino) return null
 
@@ -368,9 +440,11 @@ function Rotas({
                 )
               })}
 
-              {/* Nós das estantes */}
+              {/* Estantes */}
               {estantes.map((estante) => {
-                const ponto = posicoes.mapa.get(estante.id)
+                const ponto = posicoes.mapa.get(
+                  String(estante.id)
+                )
 
                 if (!ponto) return null
 
@@ -401,7 +475,7 @@ function Rotas({
                 )
               })}
 
-              {/* Identificação da entrada no início E01 */}
+              {/* Entrada na E01 */}
               {pontoEntrada && (
                 <g className="rotas-entrada">
                   <text
@@ -434,8 +508,6 @@ function Rotas({
             <section className="rotas-atual">
 
               <h2>Produto Atual</h2>
-
-              
 
               {!atual && !concluida && (
                 <p>
@@ -499,6 +571,17 @@ function Rotas({
 
             <button
               type="button"
+              className="rotas-historico-btn"
+              onClick={buscarHistorico}
+              disabled={carregandoHistorico}
+            >
+              {carregandoHistorico
+                ? 'Carregando histórico...'
+                : 'Histórico de rotas'}
+            </button>
+
+            <button
+              type="button"
               className="rotas-voltar"
               onClick={onVoltar}
             >
@@ -508,6 +591,197 @@ function Rotas({
           </aside>
         </div>
       )}
+
+      {/* Modal do histórico */}
+      {mostrarHistorico && (
+        <div
+          className="historico-overlay"
+          onClick={fecharHistorico}
+        >
+          <div
+            className="historico-container"
+            onClick={(evento) => evento.stopPropagation()}
+          >
+
+            <header className="historico-header">
+              <div>
+                <h2>Histórico de rotas</h2>
+                <p>Rotas realizadas anteriormente</p>
+              </div>
+
+              <button
+                type="button"
+                className="historico-fechar"
+                onClick={fecharHistorico}
+                aria-label="Fechar histórico"
+              >
+                ×
+              </button>
+            </header>
+
+            {erroHistorico && (
+              <div className="historico-erro">
+                {erroHistorico}
+              </div>
+            )}
+
+            {historico.length === 0 && !erroHistorico ? (
+              <div className="historico-vazio">
+                <p>Nenhuma rota registrada até o momento.</p>
+              </div>
+            ) : (
+              <div className="historico-lista">
+
+                {historico.map((item) => (
+                  <article
+                    className="historico-card"
+                    key={item.id}
+                  >
+                    <div className="historico-card-info">
+                      <h3>Rota #{item.id}</h3>
+
+                      <p className="historico-data">
+                        {formatarData(item.created_at)}
+                      </p>
+
+                      <p>
+                        <strong>Distância total:</strong>{' '}
+                        {item.distancia_total ?? 0}
+                      </p>
+
+                      <p>
+                        <strong>Produtos:</strong>{' '}
+                        {Array.isArray(item.rota)
+                          ? item.rota.length
+                          : 0}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="historico-detalhes-btn"
+                      onClick={() =>
+                        setRotaSelecionadaHistorico(item)
+                      }
+                    >
+                      Ver detalhes
+                    </button>
+                  </article>
+                ))}
+
+              </div>
+            )}
+
+            {/* Detalhes da rota selecionada */}
+            {rotaSelecionadaHistorico && (
+              <section className="historico-detalhes">
+
+                <div className="historico-detalhes-header">
+                  <h3>
+                    Detalhes da rota #{rotaSelecionadaHistorico.id}
+                  </h3>
+
+                  <button
+                    type="button"
+                    className="historico-detalhes-fechar"
+                    onClick={() =>
+                      setRotaSelecionadaHistorico(null)
+                    }
+                  >
+                    Fechar detalhes
+                  </button>
+                </div>
+
+                <div className="historico-resumo">
+                  <p>
+                    <strong>Data:</strong>{' '}
+                    {formatarData(
+                      rotaSelecionadaHistorico.created_at
+                    )}
+                  </p>
+
+                  <p>
+                    <strong>Distância total:</strong>{' '}
+                    {rotaSelecionadaHistorico.distancia_total ?? 0}
+                  </p>
+                </div>
+
+                <h4>Produtos e trajeto</h4>
+
+                {Array.isArray(rotaSelecionadaHistorico.rota) &&
+                rotaSelecionadaHistorico.rota.length > 0 ? (
+                  <div className="historico-produtos">
+
+                    {rotaSelecionadaHistorico.rota.map(
+                      (parada, indice) => (
+                        <article
+                          className="historico-produto"
+                          key={`${parada.produto_id}-${indice}`}
+                        >
+                          <div className="historico-produto-titulo">
+                            <span className="historico-numero">
+                              {indice + 1}
+                            </span>
+
+                            <div>
+                              <h5>{parada.produto}</h5>
+                              <p>
+                                Estante: <strong>{parada.local}</strong>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="historico-produto-info">
+                            <p>
+                              <strong>Distância do trecho:</strong>{' '}
+                              {parada.distancia ?? 0}
+                            </p>
+
+                            <p>
+                              <strong>Caminho:</strong>
+                            </p>
+
+                            {Array.isArray(parada.caminho) &&
+                            parada.caminho.length > 0 ? (
+                              <div className="historico-caminho">
+                                {parada.caminho.map(
+                                  (ponto, pontoIndice) => (
+                                    <span
+                                      className="historico-caminho-ponto"
+                                      key={`${ponto}-${pontoIndice}`}
+                                    >
+                                      {ponto}
+
+                                      {pontoIndice <
+                                        parada.caminho.length - 1 && (
+                                        <span className="historico-seta">
+                                          →
+                                        </span>
+                                      )}
+                                    </span>
+                                  )
+                                )}
+                              </div>
+                            ) : (
+                              <p>Trajeto não disponível.</p>
+                            )}
+                          </div>
+                        </article>
+                      )
+                    )}
+
+                  </div>
+                ) : (
+                  <p>Não há produtos registrados nesta rota.</p>
+                )}
+
+              </section>
+            )}
+
+          </div>
+        </div>
+      )}
+
     </div>
   )
 }

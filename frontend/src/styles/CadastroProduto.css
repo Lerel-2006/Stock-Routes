@@ -1,0 +1,126 @@
+
+.cadastro-produto {
+  min-height: 100vh;
+  background: #d8d8d8;
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: Arial, sans-serif;
+}
+
+.cadastro-produto-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.cadastro-produto-header h1 {
+  color: #333;
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.cadastro-produto-header p {
+  color: #666;
+  font-size: 15px;
+}
+
+.cadastro-produto-form {
+  width: 100%;
+  max-width: 480px;
+  background: #eeeeee;
+  padding: 32px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.cadastro-produto-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #333;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cadastro-produto-campo input,
+.cadastro-produto-campo select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #c8c8c8;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: #333;
+  font-size: 15px;
+}
+
+.cadastro-produto-campo input:focus,
+.cadastro-produto-campo select:focus {
+  border-color: #1e88e5;
+}
+
+.cadastro-produto-submit {
+  border: none;
+  border-radius: 7px;
+  background: #1e88e5;
+  color: white;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.cadastro-produto-submit:hover {
+  background: #1474c9;
+}
+
+.cadastro-produto-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.cadastro-produto-voltar {
+  border: none;
+  background: transparent;
+  color: #1e88e5;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cadastro-produto-voltar:hover {
+  text-decoration: underline;
+}
+
+.cadastro-produto-erro {
+  color: #d93025;
+  font-size: 14px;
+  margin: 0;
+}
+
+.cadastro-produto-sucesso {
+  color: #16803c;
+  font-size: 14px;
+  margin: 0;
+}
+
+@media (max-width: 500px) {
+  .cadastro-produto {
+    padding: 24px 16px;
+  }
+
+  .cadastro-produto-form {
+    padding: 24px 18px;
+  }
+
+  .cadastro-produto-header h1 {
+    font-size: 24px;
+  }
+}

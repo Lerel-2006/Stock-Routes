@@ -1,6 +1,7 @@
-
 import { useState } from 'react'
 import Login from './pages/Login.jsx'
+import Cadastro from './pages/Cadastro.jsx'
+import CadastroProduto from './pages/CadastroProduto.jsx'
 import Catalogo from './pages/Catalogo.jsx'
 import Rotas from './pages/Rotas.jsx'
 import LoadingRota from './pages/LoadingRota.jsx'
@@ -12,7 +13,7 @@ function App() {
     return localStorage.getItem('token') || ''
   })
 
-  // Sempre iniciar na tela de login
+  // Controla qual tela está sendo exibida
   const [tela, setTela] = useState('login')
 
   const [produtosRota, setProdutosRota] = useState([])
@@ -20,6 +21,9 @@ function App() {
   const [distanciaTotal, setDistanciaTotal] = useState(0)
   const [carregandoRota, setCarregandoRota] = useState(false)
   const [erroRota, setErroRota] = useState('')
+
+  // Controla a atualização da lista de produtos
+  const [atualizarProdutos, setAtualizarProdutos] = useState(0)
 
   function entrar(funcionario, novoToken) {
     localStorage.setItem('token', novoToken)
@@ -72,7 +76,9 @@ function App() {
 
       if (!response.ok) {
         throw new Error(
-          dados?.erro || dados?.message || 'Erro ao calcular a rota.'
+          dados?.erro ||
+          dados?.message ||
+          'Erro ao calcular a rota.'
         )
       }
 
@@ -93,8 +99,6 @@ function App() {
     }
   }
 
-  // Transformar os caminhos retornados pelo Dijkstra
-  // em uma sequência de estantes.
   const dikstra = rotaCalculada.flatMap((parada, indice) => {
     const caminho = Array.isArray(parada.caminho)
       ? parada.caminho
@@ -103,10 +107,40 @@ function App() {
     return indice === 0 ? caminho : caminho.slice(1)
   })
 
+  // Tela de login
   if (tela === 'login') {
-    return <Login onLogin={entrar} />
+    return (
+      <Login
+        onLogin={entrar}
+        onCadastrar={() => setTela('cadastro')}
+      />
+    )
   }
 
+  // Tela de cadastro de usuário
+  if (tela === 'cadastro') {
+    return (
+      <Cadastro
+        onVoltar={() => setTela('login')}
+      />
+    )
+  }
+
+  // Tela de cadastro de produto
+  if (tela === 'cadastroProduto') {
+    return (
+      <CadastroProduto
+        token={token}
+        onVoltar={() => setTela('catalogo')}
+        onCadastrado={() => {
+          setAtualizarProdutos((atual) => atual + 1)
+        }}
+        onSair={sair}
+      />
+    )
+  }
+
+  // Tela principal do catálogo
   return (
     <>
       <div hidden={tela !== 'catalogo'}>
@@ -114,11 +148,14 @@ function App() {
           token={token}
           onConfirmarRota={calcularRota}
           onSair={sair}
+          onCadastrarProduto={() => setTela('cadastroProduto')}
+          atualizarProdutos={atualizarProdutos}
         />
 
         {carregandoRota && (
           <LoadingRota />
         )}
+
         {erroRota && (
           <p>{erroRota}</p>
         )}

@@ -154,6 +154,50 @@
   text-decoration: underline;
 }
 
+
+/* Texto abaixo dos botões de login e cadastro */
+.login-footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+  color: #555;
+}
+
+/* Link de navegação entre login e cadastro */
+.login-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: #1e78e8;
+  font-weight: 600;
+  font-size: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.login-link:hover {
+  text-decoration: underline;
+}
+
+.login-erro {
+  color: #d93025;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+
+.login-sucesso {
+  color: #16803c;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.login-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+
 @media (max-width: 860px) {
   .login {
     grid-template-columns: 1fr;

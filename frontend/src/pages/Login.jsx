@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import '../styles/Login.css'
 import logo from "../../img/logost.png"
@@ -62,7 +63,7 @@ function IconEye({ off }) {
   )
 }
 
-function Login({ onLogin }) {
+function Login({ onLogin, onCadastrar }) {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [mostrarSenha, setMostrarSenha] = useState(false)
@@ -98,11 +99,9 @@ function Login({ onLogin }) {
         throw new Error('O servidor não retornou o token de acesso.')
       }
 
-      // Guardar o token e os dados do funcionário.
       localStorage.setItem('token', dados.token)
       localStorage.setItem('funcionario', JSON.stringify(dados.funcionario))
 
-      // Avisar ao App que o login foi realizado.
       onLogin?.(dados.funcionario, dados.token)
 
     } catch (error) {
@@ -171,6 +170,17 @@ function Login({ onLogin }) {
           >
             {carregando ? 'Entrando...' : 'Entrar'}
           </button>
+
+          <p className="login-footer">
+            Não tem uma conta?{' '}
+            <button
+              type="button"
+              className="login-link"
+              onClick={onCadastrar}
+            >
+              Cadastrar novo usuário
+            </button>
+          </p>
 
         </form>
       </section>

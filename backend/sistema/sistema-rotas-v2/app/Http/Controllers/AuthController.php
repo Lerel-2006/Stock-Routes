@@ -6,7 +6,6 @@ use App\Models\Funcionario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
-
 class AuthController extends Controller
 {
     public function login(Request $request)
@@ -38,10 +37,26 @@ class AuthController extends Controller
             ]
         ], 200);
     }
-    
-    /*
-    pulbic function logout(Request $request){
-        $request->user()->
+
+    // Cadastro de novo funcionário
+    public function cadastro(Request $request)
+    {
+        $dados = $request->validate([
+            'email' => 'required|email|unique:funcionarios,email',
+            'password' => 'required|string|min:6|confirmed',
+        ]);
+
+        $funcionario = Funcionario::create([
+            'email' => $dados['email'],
+            'password' => $dados['password'],
+        ]);
+
+        return response()->json([
+            'mensagem' => 'Cadastro realizado com sucesso!',
+            'funcionario' => [
+                'id' => $funcionario->id,
+                'email' => $funcionario->email
+            ]
+        ], 201);
     }
-    */
 }

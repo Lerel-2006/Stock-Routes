@@ -1,3 +1,4 @@
+
 .catalogo {
   min-height: 100svh;
   background: #d8d8d8;
@@ -69,6 +70,7 @@
 }
 
 .catalogo-card {
+  position: relative;
   min-height: 132px;
   border: 2px solid transparent;
   border-radius: 10px;
@@ -80,11 +82,13 @@
   justify-content: center;
   gap: 2px;
   cursor: pointer;
-  padding: 16px 12px;
+  padding: 40px 12px 16px;
   text-align: center;
 }
 
 .catalogo-card strong {
+  max-width: 90%;
+  word-break: break-word;
   font-size: 22px;
   font-weight: 600;
   color: #4e4e4e;
@@ -102,6 +106,49 @@
   box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.18);
 }
 
+/* Botões de edição e exclusão */
+
+.catalogo-card-acoes {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.catalogo-editar,
+.catalogo-excluir {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 7px;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  transition: 0.2s;
+}
+
+.catalogo-editar {
+  background: #1e88e5;
+}
+
+.catalogo-editar:hover {
+  background: #1565c0;
+}
+
+.catalogo-excluir {
+  background: #1565c0;
+}
+
+.catalogo-excluir:hover {
+  background: #1565c0;
+}
+
+/* Botão rota */
+
 .catalogo-rota {
   position: fixed;
   left: 50%;
@@ -118,6 +165,26 @@
   cursor: pointer;
   z-index: 10;
 }
+
+.catalogo-rota-badge {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #fff;
+  color: #1e88e5;
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Modal de confirmação da rota */
 
 .catalogo-modal-fundo {
   position: fixed;
@@ -184,28 +251,286 @@
   background: #1e88e5;
 }
 
-
 .catalogo-modal-nao {
   background: #e53935;
 }
 
-.catalogo-rota-badge {
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  min-width: 24px;
-  height: 24px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: #fff;
-  color: #1e88e5;
-  font-size: 13px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+/* Modal de edição */
+
+.catalogo-edicao-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.45);
 }
+
+.catalogo-edicao-modal {
+  width: min(440px, 100%);
+  padding: 28px;
+  border-radius: 16px;
+  background: #e8e8e8;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+.catalogo-edicao-modal h2 {
+  margin: 0 0 24px;
+  text-align: center;
+  color: #3f3f3f;
+  font-size: 24px;
+}
+
+.catalogo-edicao-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: #555;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.catalogo-edicao-modal input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #b5b5b5;
+  border-radius: 8px;
+  outline: none;
+  background: #f5f5f5;
+  color: #444;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.catalogo-edicao-modal input:focus {
+  border-color: #1e88e5;
+  box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.15);
+}
+
+.catalogo-edicao-acoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.catalogo-edicao-acoes button {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.catalogo-edicao-acoes button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.catalogo-edicao-excluir {
+  background: #e53935;
+}
+
+.catalogo-edicao-excluir:hover {
+  background: #c62828;
+}
+
+.catalogo-edicao-cancelar {
+  background: #777;
+}
+
+.catalogo-edicao-cancelar:hover {
+  background: #606060;
+}
+
+.catalogo-edicao-atualizar {
+  background: #1e88e5;
+}
+
+.catalogo-edicao-atualizar:hover {
+  background: #1565c0;
+}
+
+/* Modal personalizado de exclusão */
+
+.catalogo-exclusao-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.catalogo-exclusao-modal {
+  background: #e8e8e8;
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  animation: aparecerModalExclusao 0.2s ease;
+}
+
+.catalogo-exclusao-icone {
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 15px;
+  border-radius: 50%;
+  background: #fee2e2;
+  color: #dc2626;
+  font-size: 30px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.catalogo-exclusao-modal h2 {
+  color: #3f3f3f;
+  margin-bottom: 12px;
+  font-size: 22px;
+}
+
+.catalogo-exclusao-modal p {
+  color: #64748b;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+
+.catalogo-exclusao-modal strong {
+  color: #3f3f3f;
+}
+
+.catalogo-exclusao-aviso {
+  font-size: 13px !important;
+  color: #888 !important;
+}
+
+.catalogo-exclusao-botoes {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.catalogo-exclusao-botoes button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.catalogo-exclusao-botoes button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.catalogo-exclusao-cancelar {
+  background: #c5c5c5;
+  color: #444;
+}
+
+.catalogo-exclusao-cancelar:hover {
+  background: #b2b2b2;
+}
+
+.catalogo-exclusao-confirmar {
+  background: #e53935;
+  color: #fff;
+}
+
+.catalogo-exclusao-confirmar:hover {
+  background: #c62828;
+}
+
+/* Mensagens personalizadas */
+
+.catalogo-mensagem {
+  width: min(600px, 100%);
+  margin: 0 auto 22px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  animation: aparecerMensagem 0.2s ease;
+}
+
+.catalogo-mensagem button {
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.catalogo-mensagem-sucesso {
+  background: #d1fae5;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.catalogo-mensagem-sucesso button {
+  color: #166534;
+}
+
+.catalogo-mensagem-erro {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.catalogo-mensagem-erro button {
+  color: #991b1b;
+}
+
+@keyframes aparecerModalExclusao {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes aparecerMensagem {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Logout */
+
 .catalogo-logout {
   position: absolute;
   top: 28px;
@@ -229,7 +554,35 @@
   transform: translateY(-2px);
 }
 
+/* Cadastrar produto */
 
+.catalogo-adicionar {
+  position: fixed;
+  right: 35px;
+  bottom: 30px;
+  width: 58px;
+  height: 58px;
+  border: none;
+  border-radius: 50%;
+  background: #1e88e5;
+  color: white;
+  font-size: 35px;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+  transition: 0.2s;
+}
+
+.catalogo-adicionar:hover {
+  background: #1474c9;
+  transform: scale(1.06);
+}
+
+/* Tablet */
 
 @media (max-width: 980px) {
   .catalogo {
@@ -245,17 +598,47 @@
   }
 }
 
+/* Celular */
+
 @media (max-width: 560px) {
   .catalogo-grid {
     grid-template-columns: 1fr;
   }
 
   .catalogo-logout {
-  top: 16px;
-  right: 20px;
-  height: 36px;
-  min-width: 80px;
-  font-size: 13px;
-}
-  
+    top: 16px;
+    right: 20px;
+    height: 36px;
+    min-width: 80px;
+    font-size: 13px;
+  }
+
+  .catalogo-adicionar {
+    right: 20px;
+    bottom: 20px;
+  }
+
+  .catalogo-edicao-modal {
+    padding: 22px 18px;
+  }
+
+  .catalogo-edicao-modal h2 {
+    font-size: 21px;
+  }
+
+  .catalogo-edicao-acoes {
+    gap: 6px;
+  }
+
+  .catalogo-edicao-acoes button {
+    font-size: 12px;
+  }
+
+  .catalogo-exclusao-modal {
+    padding: 22px;
+  }
+
+  .catalogo-exclusao-botoes {
+    flex-direction: column;
+  }
 }

@@ -13,7 +13,13 @@ function IconSearch() {
   )
 }
 
-function Catalogo({ onConfirmarRota, token, onSair }) {
+function Catalogo({
+  onConfirmarRota,
+  token,
+  onSair,
+  onCadastrarProduto,
+  atualizarProdutos
+}) {
   const [produtos, setProdutos] = useState([])
   const [busca, setBusca] = useState('')
   const [selecionados, setSelecionados] = useState([])
@@ -21,13 +27,39 @@ function Catalogo({ onConfirmarRota, token, onSair }) {
   const [erro, setErro] = useState('')
   const [confirmarAberto, setConfirmarAberto] = useState(false)
 
+  // Estados do modal de edição
+  const [produtoEditando, setProdutoEditando] = useState(null)
+  const [nomeEditado, setNomeEditado] = useState('')
+  const [quantidadeEditada, setQuantidadeEditada] = useState('')
+  const [estanteEditada, setEstanteEditada] = useState('')
+  const [salvando, setSalvando] = useState(false)
+
+  // Estados do modal de exclusão
+  const [modalExclusao, setModalExclusao] = useState(false)
+  const [produtoParaExcluir, setProdutoParaExcluir] = useState(null)
+  const [excluindo, setExcluindo] = useState(false)
+
+  // Mensagem personalizada dentro do sistema
+  const [mensagem, setMensagem] = useState('')
+  const [tipoMensagem, setTipoMensagem] = useState('')
+
+  function mostrarMensagem(texto, tipo = 'sucesso') {
+    setMensagem(texto)
+    setTipoMensagem(tipo)
+  }
+
+  function limparMensagem() {
+    setMensagem('')
+    setTipoMensagem('')
+  }
+
   async function handleSair() {
     try {
       await fetch(`${API}/logout`, {
         method: 'POST',
         headers: {
-          'Accept': 'application/json',
-          'Authorization': `Bearer ${token}`
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`
         }
       })
     } catch (erro) {
@@ -37,76 +69,243 @@ function Catalogo({ onConfirmarRota, token, onSair }) {
     }
   }
 
-  useEffect(() => {
-    async function buscarProdutos() {
-      try {
-        setCarregando(true)
-        setErro('')
+  async function buscarProdutos() {
+    try {
+      setCarregando(true)
+      setErro('')
 
-        const response = await fetch(`${API}/produtos`, {
-          method: 'GET',
-          headers: {
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${token}`
-          }
-        })
-
-        if (response.status === 401) {
-          onSair?.()
-          throw new Error('Sua sessão expirou. Faça login novamente.')
+      const response = await fetch(`${API}/produtos`, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`
         }
+      })
 
-        if (!response.ok) {
-          throw new Error('Erro ao buscar produtos.')
-        }
-
-        const dados = await response.json()
-        setProdutos(dados)
-
-      } catch (erro) {
-        setErro(erro.message || 'Não foi possível carregar os produtos.')
-      } finally {
-        setCarregando(false)
+      if (response.status === 401) {
+        onSair?.()
+        throw new Error('Sua sessão expirou. Faça login novamente.')
       }
-    }
 
+      if (!response.ok) {
+        throw new Error('Erro ao buscar produtos.')
+      }
+
+      const dados = await response.json()
+      setProdutos(dados)
+
+      setSelecionados((atual) =>
+        atual.filter((id) =>
+          dados.some((produto) => String(produto.id) === String(id))
+        )
+      )
+
+    } catch (erro) {
+      setErro(erro.message || 'Não foi possível carregar os produtos.')
+    } finally {
+      setCarregando(false)
+    }
+  }
+
+  useEffect(() => {
     if (token) {
       buscarProdutos()
     } else {
       setErro('Usuário não autenticado.')
       setCarregando(false)
     }
-  }, [token, onSair])
+  }, [token, atualizarProdutos])
 
-  const produtosFiltrados = produtos.filter((produto) =>
-    produto.nome.toLowerCase().includes(busca.trim().toLowerCase())
-  )
+  const produtosFiltrados = produtos.filter((produto) => {
+    const pesquisa = busca.trim().toLowerCase()
+    const nomeProduto = (produto.nome || '').toLowerCase()
+
+    const codigoEstante = (
+      produto.estante?.codigo || produto.estante_id || ''
+    ).toString().toLowerCase()
+
+    return (
+      nomeProduto.includes(pesquisa) ||
+      codigoEstante.includes(pesquisa)
+    )
+  })
 
   function alternarProduto(id) {
     setSelecionados((atual) =>
-      atual.includes(id)
-        ? atual.filter((item) => item !== id)
+      atual.some((item) => String(item) === String(id))
+        ? atual.filter((item) => String(item) !== String(id))
         : [...atual, id]
     )
   }
 
+  // Abrir modal para editar
+  function abrirEdicao(produto) {
+    limparMensagem()
+    setProdutoEditando(produto)
+    setNomeEditado(produto.nome || '')
+    setQuantidadeEditada(produto.quantidade || '')
+    setEstanteEditada(produto.estante?.codigo || '')
+  }
+
+  // Fechar modal de edição
+  function fecharEdicao() {
+    if (salvando) return
+
+    setProdutoEditando(null)
+    setNomeEditado('')
+    setQuantidadeEditada('')
+    setEstanteEditada('')
+  }
+
+  // Atualizar produto
+  async function atualizarProduto() {
+    if (!nomeEditado.trim() || !estanteEditada.trim() || !quantidadeEditada) {
+      mostrarMensagem('Preencha todos os campos.', 'erro')
+      return
+    }
+
+    if (Number(quantidadeEditada) < 1) {
+      mostrarMensagem('A quantidade deve ser maior que zero.', 'erro')
+      return
+    }
+
+    const codigo = estanteEditada.trim().toUpperCase()
+
+    try {
+      setSalvando(true)
+      limparMensagem()
+
+      const response = await fetch(`${API}/produtos/${produtoEditando.id}`, {
+        method: 'PUT',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          nome: nomeEditado.trim(),
+          quantidade: Number(quantidadeEditada),
+          codigo_estante: codigo
+        })
+      })
+
+      const dados = await response.json().catch(() => null)
+
+      if (response.status === 401) {
+        onSair?.()
+        throw new Error('Sua sessão expirou. Faça login novamente.')
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          dados?.message ||
+          dados?.mensagem ||
+          'Não foi possível atualizar o produto.'
+        )
+      }
+
+      fecharEdicao()
+      await buscarProdutos()
+      mostrarMensagem('Produto atualizado com sucesso!')
+
+    } catch (erro) {
+      mostrarMensagem(erro.message || 'Erro ao atualizar produto.', 'erro')
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  // Abrir confirmação personalizada de exclusão
+  function abrirModalExclusao(produto) {
+    limparMensagem()
+    setProdutoParaExcluir(produto)
+    setModalExclusao(true)
+  }
+
+  // Fechar confirmação de exclusão
+  function fecharModalExclusao() {
+    if (excluindo) return
+
+    setModalExclusao(false)
+    setProdutoParaExcluir(null)
+  }
+
+  // Confirmar exclusão do produto
+  async function confirmarExclusao() {
+    if (!produtoParaExcluir) return
+
+    try {
+      setExcluindo(true)
+
+      const response = await fetch(`${API}/produtos/${produtoParaExcluir.id}`, {
+        method: 'DELETE',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      const dados = await response.json().catch(() => null)
+
+      if (response.status === 401) {
+        onSair?.()
+        throw new Error('Sua sessão expirou. Faça login novamente.')
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          dados?.message ||
+          dados?.mensagem ||
+          'Não foi possível excluir o produto.'
+        )
+      }
+
+      const nomeExcluido = produtoParaExcluir.nome
+
+      setProdutos((atual) =>
+        atual.filter((item) => String(item.id) !== String(produtoParaExcluir.id))
+      )
+
+      setSelecionados((atual) =>
+        atual.filter((id) => String(id) !== String(produtoParaExcluir.id))
+      )
+
+      setModalExclusao(false)
+      setProdutoParaExcluir(null)
+      setProdutoEditando(null)
+
+      mostrarMensagem(`Produto "${nomeExcluido}" excluído com sucesso!`)
+
+    } catch (erro) {
+      setModalExclusao(false)
+      setProdutoParaExcluir(null)
+      mostrarMensagem(erro.message || 'Erro ao excluir produto.', 'erro')
+    } finally {
+      setExcluindo(false)
+    }
+  }
+
   const produtosSelecionados = selecionados
-    .map((id) => produtos.find((produto) => produto.id === id))
+    .map((id) => produtos.find((produto) => String(produto.id) === String(id)))
     .filter(Boolean)
 
   useEffect(() => {
-    if (!confirmarAberto) return
-
     function fecharComEscape(event) {
       if (event.key === 'Escape') {
         setConfirmarAberto(false)
+
+        if (!salvando && !excluindo) {
+          setProdutoEditando(null)
+          setModalExclusao(false)
+          setProdutoParaExcluir(null)
+        }
       }
     }
 
     window.addEventListener('keydown', fecharComEscape)
 
     return () => window.removeEventListener('keydown', fecharComEscape)
-  }, [confirmarAberto])
+  }, [salvando, excluindo])
 
   return (
     <div className="catalogo">
@@ -119,15 +318,40 @@ function Catalogo({ onConfirmarRota, token, onSair }) {
         Sair
       </button>
 
+      <button
+        type="button"
+        className="catalogo-adicionar"
+        onClick={onCadastrarProduto}
+        title="Cadastrar novo produto"
+      >
+        +
+      </button>
+
       <label className="catalogo-search">
         <IconSearch />
+
         <input
           type="search"
-          placeholder="Pesquisar produto"
+          placeholder="Pesquisar produto ou estante"
           value={busca}
           onChange={(event) => setBusca(event.target.value)}
         />
       </label>
+
+      {/* Mensagem personalizada */}
+      {mensagem && (
+        <div className={`catalogo-mensagem catalogo-mensagem-${tipoMensagem}`}>
+          <span>{mensagem}</span>
+
+          <button
+            type="button"
+            onClick={limparMensagem}
+            aria-label="Fechar mensagem"
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       <header className="catalogo-header">
         <h1>Catálogos de Produtos</h1>
@@ -144,20 +368,63 @@ function Catalogo({ onConfirmarRota, token, onSair }) {
 
       <section className="catalogo-grid">
         {!carregando && !erro && produtosFiltrados.map((produto) => {
-          const ativo = selecionados.includes(produto.id)
+          const ativo = selecionados.some(
+            (id) => String(id) === String(produto.id)
+          )
 
           return (
-            <button
+            <div
               key={produto.id}
-              type="button"
-              className={ativo ? 'catalogo-card catalogo-card-ativo' : 'catalogo-card'}
+              className={
+                ativo
+                  ? 'catalogo-card catalogo-card-ativo'
+                  : 'catalogo-card'
+              }
               onClick={() => alternarProduto(produto.id)}
+              role="button"
+              tabIndex={0}
               aria-pressed={ativo}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  alternarProduto(produto.id)
+                }
+              }}
             >
               <strong>{produto.nome}</strong>
+
               <span>Quantidade: {produto.quantidade}</span>
-              <span>Estante: {produto.estante_id}</span>
-            </button>
+
+              <span>
+                Estante: {produto.estante?.codigo || produto.estante_id}
+              </span>
+
+              <div className="catalogo-card-acoes">
+                <button
+                  type="button"
+                  className="catalogo-editar"
+                  title="Editar produto"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    abrirEdicao(produto)
+                  }}
+                >
+                  ✏️
+                </button>
+
+                <button
+                  type="button"
+                  className="catalogo-excluir"
+                  title="Excluir produto"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    abrirModalExclusao(produto)
+                  }}
+                >
+                  🗑️
+                </button>
+              </div>
+            </div>
           )
         })}
       </section>
@@ -168,11 +435,147 @@ function Catalogo({ onConfirmarRota, token, onSair }) {
         onClick={() => setConfirmarAberto(true)}
       >
         {selecionados.length > 1 ? (
-          <span className="catalogo-rota-badge">{selecionados.length}</span>
+          <span className="catalogo-rota-badge">
+            {selecionados.length}
+          </span>
         ) : null}
+
         Rota
       </button>
 
+      {/* Modal de edição */}
+      {produtoEditando && !modalExclusao && (
+        <div
+          className="catalogo-edicao-fundo"
+          onClick={fecharEdicao}
+        >
+          <div
+            className="catalogo-edicao-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="catalogo-edicao-titulo"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="catalogo-edicao-titulo">
+              Editar Produto
+            </h2>
+
+            <label>
+              Nome do produto
+              <input
+                type="text"
+                value={nomeEditado}
+                onChange={(event) => setNomeEditado(event.target.value)}
+              />
+            </label>
+
+            <label>
+              Quantidade
+              <input
+                type="number"
+                min="1"
+                value={quantidadeEditada}
+                onChange={(event) => setQuantidadeEditada(event.target.value)}
+              />
+            </label>
+
+            <label>
+              Código da estante
+              <input
+                type="text"
+                value={estanteEditada}
+                onChange={(event) => setEstanteEditada(event.target.value.toUpperCase())}
+                placeholder="Ex: E01"
+              />
+            </label>
+
+            <div className="catalogo-edicao-acoes">
+              <button
+                type="button"
+                className="catalogo-edicao-excluir"
+                onClick={() => abrirModalExclusao(produtoEditando)}
+                disabled={salvando}
+              >
+                Excluir
+              </button>
+
+              <button
+                type="button"
+                className="catalogo-edicao-cancelar"
+                onClick={fecharEdicao}
+                disabled={salvando}
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                className="catalogo-edicao-atualizar"
+                onClick={atualizarProduto}
+                disabled={salvando}
+              >
+                {salvando ? 'Salvando...' : 'Atualizar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal personalizado de exclusão */}
+      {modalExclusao && produtoParaExcluir && (
+        <div
+          className="catalogo-exclusao-fundo"
+          onClick={fecharModalExclusao}
+        >
+          <div
+            className="catalogo-exclusao-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="catalogo-exclusao-titulo"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="catalogo-exclusao-icone">
+              !
+            </div>
+
+            <h2 id="catalogo-exclusao-titulo">
+              Excluir produto?
+            </h2>
+
+            <p>
+              Tem certeza que deseja excluir
+              <strong> {produtoParaExcluir.nome} </strong>
+              ?
+            </p>
+
+            <p className="catalogo-exclusao-aviso">
+              Essa ação não poderá ser desfeita.
+            </p>
+
+            <div className="catalogo-exclusao-botoes">
+              <button
+                type="button"
+                className="catalogo-exclusao-cancelar"
+                onClick={fecharModalExclusao}
+                disabled={excluindo}
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                className="catalogo-exclusao-confirmar"
+                onClick={confirmarExclusao}
+                disabled={excluindo}
+              >
+                {excluindo ? 'Excluindo...' : 'Excluir produto'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de confirmação de rota */}
       {confirmarAberto && (
         <div
           className="catalogo-modal-fundo"
@@ -185,12 +588,16 @@ function Catalogo({ onConfirmarRota, token, onSair }) {
             aria-labelledby="confirmar-rota-titulo"
             onClick={(event) => event.stopPropagation()}
           >
-            <h2 id="confirmar-rota-titulo">Confirmar Rota?</h2>
+            <h2 id="confirmar-rota-titulo">
+              Confirmar Rota?
+            </h2>
 
             {produtosSelecionados.length > 0 ? (
               <ul className="catalogo-modal-produtos">
                 {produtosSelecionados.map((produto) => (
-                  <li key={produto.id}>{produto.nome}</li>
+                  <li key={produto.id}>
+                    {produto.nome} - {produto.estante?.codigo || produto.estante_id}
+                  </li>
                 ))}
               </ul>
             ) : (
